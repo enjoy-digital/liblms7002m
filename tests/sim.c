@@ -134,6 +134,9 @@ static void sim_write(struct sim *sim, uint16_t addr, uint16_t value)
 {
     int mac = sim->regs[0][0x0020] & 3;
 
+    if (addr == 0x0020 && (value & ~sim->regs[0][0x0020] & 0xaa00) &&
+        ((sim->regs[0][0x0020] & 0x00c0) != 0x00c0 || !(sim->regs[0][0x0086] & (1 << 4))))
+        sim->bad_releases++;
     if (addr == 0x002f) {
         sim->read_only_writes++;
         return;

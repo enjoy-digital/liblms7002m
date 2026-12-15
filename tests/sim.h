@@ -22,6 +22,7 @@ struct sim {
     int      vco_offset;        /* Difference of the VCOs with the models of the driver. */
     int      phase[2], gain[2]; /* Correction (RX, TX) that cancels the imbalance.     */
     unsigned read_only_writes;
+    unsigned bad_releases; /* Logic resets released before the ones of the FIFOs or with CGEN running. */
     unsigned dc_loads;          /* Rising edges of bit 15 of 0x05c3..0x05ca, one bit each. */
 };
 

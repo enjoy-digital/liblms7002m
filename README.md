@@ -48,6 +48,10 @@ Differences with LimeSuiteNG worth knowing:
 
 - **Ports:** the embedded driver only selects the RX clock of port 2 (LimeSDR boards).
   `lms7002m_radio_set_sample_rate()` puts back the clocks of the configured port.
+- **Resets:** the output divider of CGEN is stopped during the resets of the interface. Released with
+  the clocks running, a transmitter could start with a wrong IQ alignment (image at -5 dBc).
+- **Calibration:** the TX calibration needs enough signal on the internal loopback. It fails above
+  3 GHz with the TX attenuated; the previous corrections are kept.
 - **Rates:** RX and TX use the same rate and oversampling (the highest one).
 - **Gains:** the RX gain is the sum of the three stages in dB; it is kept when the bandwidth changes.
 
@@ -61,7 +65,8 @@ make test-sanitize  # ... with the address and undefined behavior sanitizers.
 
 The simulated chip (`tests/sim.c`) has the registers of the two channels, the lock comparators of the
 PLLs and a receiver with an imbalance to calibrate. `tests/data` has register files of a Fairwaves
-XTRX. The library has not been used on a real chip yet.
+XTRX. On hardware, the library is used by LiteX-SDR on a Fairwaves XTRX Pro: 1 to 61.44 MSPS, 2T2R,
+100 MHz to 3.8 GHz.
 
 ## Update of the embedded driver
 

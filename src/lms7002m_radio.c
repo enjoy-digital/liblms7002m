@@ -273,14 +273,30 @@ static void lms_enable(struct lms7002m_radio *radio, bool tx, unsigned channel, 
     lms7002m_set_active_channel(radio->ctx, saved);
 }
 
+/* Resets of 0x0020, active low. */
+#define RESET_LOGIC 0xaa00 /* LRST_TX_B/A, LRST_RX_B/A. */
+#define RESET_FIFOS 0x00c0 /* SRST_RXFIFO/TXFIFO.       */
+
 static void lms_reset_interface(struct lms7002m_radio *radio)
 {
-    uint16_t mux = lms7002m_spi_read_csr(radio->ctx, LMS7002M_TX_MUX);
+    const uint16_t released = lms7002m_spi_read(radio->ctx, 0x0020) | 0xffc0;
+    uint16_t mux     = lms7002m_spi_read_csr(radio->ctx, LMS7002M_TX_MUX);
+    uint16_t divider = lms7002m_spi_read_csr(radio->ctx, LMS7002M_PD_FDIV_O_CGEN);
 
-    lms7002m_reset_logic_registers(radio->ctx);
+    /* Released with the clocks running (as the driver does), the TXTSP of a channel can latch its
+     * samples wrongly (I/Q image at -5 dBc, until the next reset), for up to a third of the resets
+     * depending on the rate. Output divider of CGEN stopped during the resets (the PLL stays
+     * locked) and FIFOs released first: measured at 2 resets out of 2160. */
+    lms7002m_spi_write(radio->ctx, 0x0020, released & (uint16_t)~(RESET_LOGIC | RESET_FIFOS));
+    lms7002m_spi_modify_csr(radio->ctx, LMS7002M_PD_FDIV_O_CGEN, 1);
+    lms7002m_sleep(20);
+    lms7002m_spi_write(radio->ctx, 0x0020, released & (uint16_t)~RESET_LOGIC);
+    lms7002m_spi_write(radio->ctx, 0x0020, released);
     /* Flushes the sample kept by the TX interface (as LimeSuiteNG). */
     lms7002m_spi_modify_csr(radio->ctx, LMS7002M_TX_MUX, 2);
     lms7002m_spi_modify_csr(radio->ctx, LMS7002M_TX_MUX, mux);
+    lms7002m_sleep(20);
+    lms7002m_spi_modify_csr(radio->ctx, LMS7002M_PD_FDIV_O_CGEN, divider);
 }
 
 int lms7002m_radio_init(struct lms7002m_radio *radio)

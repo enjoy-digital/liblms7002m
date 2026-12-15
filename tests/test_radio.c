@@ -390,6 +390,10 @@ static void test_interface_test(void)
     uint16_t mux       = sim.regs[0][0x002a];
     unsigned ch;
 
+    sim.bad_releases = 0;
+    CHECK_EQ(lms7002m_radio_reset_interface(radio), LMS7002M_OK);
+    CHECK_EQ(sim.bad_releases, 0);
+    CHECK_EQ(sim.regs[0][0x0086] & (1 << 4), 0); /* Clock running again. */
     CHECK_EQ(lms7002m_radio_set_rx_pattern(radio, true, 0x555, 0xaaa), LMS7002M_OK);
     CHECK_EQ(lms7002m_radio_set_rx_pattern(radio, true, 0x123, 0xedc), LMS7002M_OK);
     for (ch = 0; ch < 2; ch++) {
