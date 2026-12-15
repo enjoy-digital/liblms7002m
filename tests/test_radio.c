@@ -395,7 +395,7 @@ static void test_interface_test(void)
     for (ch = 0; ch < 2; ch++) {
         CHECK_EQ(FIELD(sim.regs[ch][0x040c], 8, 0), 0x1ff);
         CHECK_EQ(FIELD(sim.regs[ch][0x0400], 2, 2), 1);  /* INSEL_RXTSP: test signal. */
-        CHECK_EQ(sim.regs[ch][0x040b], 0xedc0);          /* Last DC value loaded: Q.  */
+        CHECK_EQ(sim.regs[ch][0x040b], 0xedc8);          /* Last DC value loaded: Q.  */
     }
     CHECK_EQ(lms7002m_radio_set_rx_pattern(radio, false, 0, 0), LMS7002M_OK);
     for (ch = 0; ch < 2; ch++) {

@@ -660,14 +660,15 @@ int lms7002m_radio_set_rx_pattern(struct lms7002m_radio *radio, bool enable, uin
         lms7002m_set_active_channel(ctx, lms_mac(ch));
         if (enable) {
             /* Everything that changes the samples bypassed; DC registers: 16 bits, the 12 upper
-             * ones on the interface. */
+             * ones on the interface, after an arithmetic that rounds down (measured: 0x5550 gives
+             * 0x554): value in the middle of the 12-bit step. */
             if (!radio->pattern)
                 radio->pattern_saved[ch] = lms7002m_spi_read(ctx, 0x040c);
             lms7002m_spi_modify(ctx, 0x040c, 8, 0, 0x1ff);
             lms7002m_spi_modify_csr(ctx, LMS7002M_TSGFC_RXTSP, 1);
             lms7002m_spi_modify_csr(ctx, LMS7002M_TSGMODE_RXTSP, 1);
             lms7002m_spi_modify_csr(ctx, LMS7002M_INSEL_RXTSP, 1);
-            lms7002m_load_dc_reg_iq(ctx, false, (int16_t)((i & 0xfff) << 4), (int16_t)((q & 0xfff) << 4));
+            lms7002m_load_dc_reg_iq(ctx, false, (int16_t)(((i & 0xfff) << 4) | 8), (int16_t)(((q & 0xfff) << 4) | 8));
         } else if (radio->pattern) {
             lms7002m_spi_modify_csr(ctx, LMS7002M_INSEL_RXTSP, 0);
             lms7002m_spi_modify_csr(ctx, LMS7002M_TSGMODE_RXTSP, 0);
