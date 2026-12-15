@@ -1,4 +1,4 @@
-# LMS7002M
+# liblms7002m
 
 C library to control a Lime Microsystems LMS7002M (2T2R, 30 MHz to 3.8 GHz) from any host or CPU
 that can do SPI transfers: no dependency on a board, an FPGA design or a framework.
