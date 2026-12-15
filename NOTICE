@@ -1,0 +1,11 @@
+This repository has two parts:
+
+- upstream/: embedded LMS7002M driver of LimeSuiteNG (Lime Microsystems and contributors), without
+  modification. Apache License 2.0, see upstream/COPYING.
+    https://github.com/myriadrf/LimeSuiteNG
+    Commit a771998315e409fcc64558cb7b2e87762eccd72e
+    embedded/include   -> upstream/include
+    embedded/lms7002m  -> upstream/lms7002m (without CMakeLists.txt)
+
+- The rest: Enjoy-Digital, BSD 2-Clause License, see LICENSE. src/lms7002m_defaults.h is generated
+  from the register description of the same LimeSuiteNG commit (Apache License 2.0).
